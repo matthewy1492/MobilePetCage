@@ -130,6 +130,13 @@ lastCameraUpdateTime = 0
 cameraUpdatePeriod = 300 #ms
 targetX = 0
 targetY = 0
+#added camera settings.
+measuredX = measuredY = 0.0
+mouseVX = mouseVY = 0.0
+
+steeringLookahead = 0.1
+steeringDeadband = 4
+driveDirection = 1
 
 
 def draw_scale(screen):
@@ -358,7 +365,7 @@ def draw_cage_path():
         screenX, screenY, _ = sim_to_screen(x, y, 0)
         pygame.draw.circle(screen, RED, (round(screenX), round(screenY)), 3, width=0)
 
-def update_camera(currentTime, mouseCornerX, mouseCornerY):
+''' def update_camera(currentTime, mouseCornerX, mouseCornerY):
     global lastCameraUpdateTime, cameraUpdatePeriod
     global mouseCenterX, mouseCenterY, targetX, targetY
 
@@ -386,7 +393,40 @@ def update_camera(currentTime, mouseCornerX, mouseCornerY):
     # targetX = centerX * profileX/profileY
     # targetY = centerY * profileY/profileX
     targetX, targetY = cage_to_global(centerX, centerY)
-    print(targetX, targetY)
+    print(targetX, targetY) '''
+
+def update_camera(currentTime, mouseCornerX, mouseCornerY):
+    global lastCameraUpdateTime
+    global measuredX, measuredY
+    global mouseVX, mouseVY
+    global targetX, targetY
+
+    first = lastCameraUpdateTime is 
+    
+    ageMs = 0 if first else currentTime - lastCameraUpdateTime
+
+    if first or ageMs >= 300:
+
+        x = sum(mouseCornerX) / len(mouseCornerX)
+        y = sum(mouseCornerY) / len(mouseCornerY)
+
+        if not first:
+            
+            dt = ageMs / 1000
+
+            mouseVX = (x - measuredX) / dt
+            mouseVY = (y - measuredY) / dt
+
+        measuredX = x
+        measuredY = y
+
+        lastCameraUpdateTime = currentTime
+        ageMs = 0
+        
+    t = ageMs / 1000
+
+    targetX = measuredX + mouseVX * t
+    targetY = measuredY + mouseVY * t
 
 
 #cage
